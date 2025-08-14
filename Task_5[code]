@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      margin: 5px;
+    }
+    input {
+      width: 200px;
+    }
+    button {
+      background-color: #ffd700;
+      color: black;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 30px;
+      background: rgba(255,255,255,0.2);
+      padding: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌦️ Weather App</h1>
+
+  <div>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button onclick="getWeatherByCity()">Search</button>
+    <button onclick="getWeatherByLocation()">📍 Current Location</button>
+  </div>
+
+  <div class="result" id="result" style="display:none;">
+    <h2 id="cityName"></h2>
+    <p><strong>Condition:</strong> <span id="condition"></span></p>
+    <p><strong>Temperature:</strong> <span id="temp"></span> °C</p>
+    <p><strong>Humidity:</strong> <span id="humidity"></span>%</p>
+    <p><strong>Wind Speed:</strong> <span id="wind"></span> km/h</p>
+  </div>
+
+  <script>
+    const apiKey = "YOUR_API_KEY"; // Replace with your OpenWeatherMap API key
+
+    function displayWeather(data) {
+      document.getElementById("result").style.display = "block";
+      document.getElementById("cityName").textContent = `${data.name}, ${data.sys.country}`;
+      document.getElementById("condition").textContent = data.weather[0].description;
+      document.getElementById("temp").textContent = data.main.temp;
+      document.getElementById("humidity").textContent = data.main.humidity;
+      document.getElementById("wind").textContent = data.wind.speed;
+    }
+
+    async function getWeatherByCity() {
+      const city = document.getElementById("cityInput").value;
+      if (!city) return alert("Please enter a city name.");
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        if (data.cod !== 200) throw new Error(data.message);
+        displayWeather(data);
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+
+    function getWeatherByLocation() {
+      if (!navigator.geolocation) {
+        return alert("Geolocation not supported.");
+      }
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+          displayWeather(data);
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      }, () => {
+        alert("Unable to fetch your location.");
+      });
+    }
+  </script>
+
+</body>
+</html>
